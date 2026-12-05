@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/F123Launcher.App/F123Launcher.App.csproj" />
+    <Project Path="src/F123Launcher.Core/F123Launcher.Core.csproj" />
+    <Project Path="src/F123Launcher.Infrastructure/F123Launcher.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/F123Launcher.SmokeTests/F123Launcher.SmokeTests.csproj" />
+  </Folder>
+</Solution>

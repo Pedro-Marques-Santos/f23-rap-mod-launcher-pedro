@@ -1,0 +1,81 @@
+<Application x:Class="F123Launcher.App.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#F2F5FA"/>
+   <Setter Property="Background" Value="#1B2230"/>
+   <Setter Property="Padding" Value="12,10"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+     <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#8E2634"/></Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#394961"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Foreground" Value="#F2F5FA"/>
+   <Setter Property="Background" Value="#1B2230"/>
+   <Setter Property="BorderBrush" Value="#53627B"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="MinHeight" Value="38"/>
+   <Setter Property="MaxDropDownHeight" Value="280"/>
+   <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+   <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="ComboBox">
+     <Grid>
+      <Border x:Name="Outline" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4"/>
+      <ContentPresenter IsHitTestVisible="False" Margin="12,8,32,8" VerticalAlignment="Center"
+        Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+        ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+      <Path IsHitTestVisible="False" Data="M 0 0 L 5 5 L 10 0" Stroke="#DDE5F2" StrokeThickness="1.5"
+        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <ToggleButton Focusable="True" IsTabStop="False" ClickMode="Press" Background="Transparent"
+        IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+        <Border Background="Transparent"/>
+       </ControlTemplate></ToggleButton.Template>
+      </ToggleButton>
+      <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+        IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+       <Border Background="#1B2230" BorderBrush="#53627B" BorderThickness="1" CornerRadius="4"
+         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+         MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,0" Padding="2">
+        <ScrollViewer CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+       </Border>
+      </Popup>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Outline" Property="BorderBrush" Value="#FF6975"/></Trigger>
+      <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="Outline" Property="BorderBrush" Value="#FF6975"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="#1B2230"/>
+   <Setter Property="Foreground" Value="#F2F5FA"/>
+   <Setter Property="CaretBrush" Value="#F2F5FA"/>
+   <Setter Property="BorderBrush" Value="#53627B"/>
+   <Setter Property="SelectionBrush" Value="#8E2634"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="16,10" />
+   <Setter Property="Margin" Value="0,0,10,0" />
+   <Setter Property="Background" Value="#E63946" />
+   <Setter Property="Foreground" Value="White" />
+   <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E8ECF4" /></Style>
+ </Application.Resources>
+</Application>

@@ -1,0 +1,75 @@
+<Window x:Class="F123Launcher.App.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="F1 23 · Mod Launcher" Width="1080" Height="720" MinWidth="900" MinHeight="640"
+ Background="#10141E" FontFamily="Segoe UI" Loaded="OnLoaded" Closing="OnClosing">
+ <Grid Margin="32">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <StackPanel>
+   <TextBlock Text="F1 23 / MOD LAUNCHER" FontSize="13" Foreground="#FF6975" FontWeight="Bold"/>
+   <TextBlock Text="Seu grid. Suas regras." FontSize="32" FontWeight="SemiBold" Margin="0,10,0,4"/>
+   <TextBlock Text="Organize seus mods e prepare perfis para cada experiência." Foreground="#A4AEC0"/>
+  </StackPanel>
+  <Border Grid.Row="1" Background="#1B2230" Padding="20" Margin="0,24,0,20" CornerRadius="8">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="Localizar F1 23" Click="LocateGame"/>
+    <StackPanel><TextBlock Text="INSTALAÇÃO DO JOGO" Foreground="#A4AEC0" FontSize="11"/>
+     <TextBlock x:Name="GamePath" Text="Nenhuma pasta selecionada" Margin="0,8,12,0" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="2">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="290"/></Grid.ColumnDefinitions>
+   <Grid Margin="0,0,24,0">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,16">
+     <Button DockPanel.Dock="Right" Content="Importar ZIP" Click="ImportMod"/>
+     <TextBlock Text="Biblioteca de mods" FontSize="20" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#1B2230" CornerRadius="8" Padding="12">
+     <Grid>
+      <TextBlock x:Name="EmptyState" Text="Sua biblioteca está vazia.&#10;&#10;Você já pode jogar sem mods.&#10;Para adicionar mods, importe um pacote ZIP do launcher."
+        Foreground="#A4AEC0" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <ListBox x:Name="ModsList" Background="Transparent" BorderThickness="0" Foreground="White">
+       <ListBox.ItemTemplate><DataTemplate>
+        <CheckBox IsChecked="{Binding Enabled}" Foreground="White" Margin="4,10" HorizontalContentAlignment="Stretch">
+         <StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Details}" Foreground="#A4AEC0" Margin="0,4,0,0"/>
+         </StackPanel>
+        </CheckBox>
+       </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+     </Grid>
+    </Border>
+   </Grid>
+   <Grid Grid.Column="1">
+   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
+   <StackPanel Margin="0,0,8,0">
+    <TextBlock Text="Perfil ativo" FontSize="20" Margin="0,8,0,16"/>
+    <ComboBox x:Name="Profiles" DisplayMemberPath="Name" SelectionChanged="ProfileChanged" Padding="8"/>
+    <TextBox x:Name="NewProfileName" Margin="0,12,0,8" Padding="8" ToolTip="Nome do novo perfil"/>
+    <Button Content="Criar perfil" Click="CreateProfile" Margin="0,0,0,12"/>
+    <Button Content="Salvar seleção" Click="SaveProfile" Margin="0,0,0,12"/>
+    <Button Content="Verificar conflitos" Click="CheckConflicts" Margin="0,0,0,20"/>
+    <TextBlock Text="INICIALIZAÇÃO" Foreground="#FF6975" FontSize="11" FontWeight="Bold"/>
+    <ComboBox x:Name="LaunchMode" SelectedIndex="0" Padding="8" Margin="0,8,0,12" SelectionChanged="LaunchModeChanged">
+     <ComboBoxItem Content="Executável (Steam / EA)"/>
+     <ComboBoxItem Content="Steam"/>
+    </ComboBox>
+   </StackPanel>
+   </ScrollViewer>
+   <StackPanel Grid.Row="1" Margin="0,0,8,0">
+    <Button x:Name="ApplyButton" Content="Jogar sem mods" Click="ApplyAndPlay" IsEnabled="False" Margin="0,0,0,12"/>
+    <Button x:Name="RestoreButton" Content="Restaurar originais" Click="RestoreOriginals" IsEnabled="False" Margin="0,0,0,12"/>
+    <TextBlock Text="Use mods em sessões offline. Mantenha o launcher aberto: a restauração ocorre após o jogo encerrar."
+      Foreground="#A4AEC0" TextWrapping="Wrap" Margin="0,0,0,8"/>
+   </StackPanel>
+   </Grid>
+  </Grid>
+  <TextBlock x:Name="Status" Grid.Row="3" Text="Verificando instalações pendentes…" Foreground="#A4AEC0" Margin="0,20,0,0" TextWrapping="Wrap"/>
+ </Grid>
+</Window>
