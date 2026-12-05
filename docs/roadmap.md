@@ -18,7 +18,7 @@ O botão Aplicar e jogar inicia por executável ou Steam e acompanha o processo 
 
 ## 3. Experiência e distribuição
 
-Instância única e bloqueio de operações simultâneas foram adicionados. Migrar eventos para MVVM conforme a interface crescer; adicionar logs, exclusão/atualização de mods, aviso de alterações não salvas, gerenciamento de espaço dos backups, empacotamento e assinatura. Catálogo online e atualizações automáticas ficam para depois da confiabilidade local.
+Instância única, bloqueio de operações simultâneas, remoção de mods e seleção única com salvamento automático foram adicionados. Migrar eventos para MVVM conforme a interface crescer; adicionar logs, atualização de mods, gerenciamento de espaço dos backups, empacotamento e assinatura. Catálogo online e atualizações automáticas ficam para depois da confiabilidade local.
 
 ## 4. Modding avançado
 

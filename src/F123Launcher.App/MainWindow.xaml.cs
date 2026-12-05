@@ -15,7 +15,6 @@ public partial class MainWindow : Window
     private readonly ModInstaller installer;
     private bool busy;
     private bool initialized;
-    private List<ModProfile> profiles = [];
     private List<InstalledMod> library = [];
     private List<ModRow> rows = [];
     public MainWindow()
@@ -32,9 +31,6 @@ public partial class MainWindow : Window
             var settings = store.LoadSettings();
             GamePath.Text = settings.GameDirectory ?? "Nenhuma pasta selecionada";
             LaunchMode.SelectedIndex = settings.LaunchMode == GameLaunchMode.Steam ? 1 : 0;
-            profiles = store.LoadProfiles();
-            Profiles.ItemsSource = profiles;
-            Profiles.SelectedIndex = profiles.Count > 0 ? 0 : -1;
             ReloadLibrary();
             initialized = true;
             var pending = installer.GetPending();
@@ -91,44 +87,48 @@ public partial class MainWindow : Window
         EmptyState.Visibility = library.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ProfileChanged(object sender, SelectionChangedEventArgs e) => LoadSelection();
     private void LoadSelection()
     {
-        var active = Profiles.SelectedItem as ModProfile;
+        var selected = store.LoadSelection();
         rows = library.Select(m => new ModRow(m.Manifest,
-            active?.ModIds.Contains(m.Manifest.Id, StringComparer.OrdinalIgnoreCase) == true, RefreshActions)).ToList();
+            selected.ModIds.Contains(m.Manifest.Id, StringComparer.OrdinalIgnoreCase), SaveSelection)).ToList();
         ModsList.ItemsSource = rows;
         RefreshActions();
     }
 
-    private void CreateProfile(object sender, RoutedEventArgs e) => Guard(() =>
-    {
-        var name = NewProfileName.Text.Trim();
-        if (name.Length is < 1 or > 80 || profiles.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException("Informe um nome único de até 80 caracteres.");
-        var profile = new ModProfile(name, []);
-        var updated = profiles.Append(profile).ToList();
-        store.SaveProfiles(updated);
-        profiles = updated;
-        Profiles.ItemsSource = profiles;
-        Profiles.SelectedItem = profile;
-        NewProfileName.Clear();
-    });
+    private ModProfile CurrentSelection() => new("Launcher", rows.Where(r => r.Enabled).Select(r => r.Id).ToList());
 
-    private ModProfile CurrentSelection() => new(
-        (Profiles.SelectedItem as ModProfile)?.Name ?? throw new InvalidOperationException("Selecione um perfil."),
-        rows.Where(r => r.Enabled).Select(r => r.Id).ToList());
-
-    private void SaveProfile(object sender, RoutedEventArgs e) => Guard(() =>
+    private bool SaveSelection()
     {
-        var selected = CurrentSelection();
-        var updated = profiles.Select(p => p.Name == selected.Name ? selected : p).ToList();
-        store.SaveProfiles(updated);
-        profiles = updated;
-        Profiles.ItemsSource = profiles;
-        Profiles.SelectedItem = selected;
-        Status.Text = "Perfil salvo.";
-    });
+        try
+        {
+            store.SaveSelection(new ModSelection(CurrentSelection().ModIds));
+            RefreshActions();
+            Status.Text = "Seleção salva automaticamente.";
+            return true;
+        }
+        catch (Exception ex) { ShowError(ex); return false; }
+    }
+
+    private async void RemoveMod(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ModRow mod }) return;
+        SetBusy(true);
+        try
+        {
+            if (installer.GetPending() is not null)
+                throw new InvalidOperationException("Restaure os originais antes de remover mods.");
+            if (MessageBox.Show(this, $"Remover {mod.Name} da biblioteca? Os backups e o ZIP de origem serão preservados.",
+                "Remover mod", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            Status.Text = "Removendo mod da biblioteca…";
+            var cleaned = await Task.Run(() => new ModLibraryService(store, installer).Remove(mod.Id));
+            ReloadLibrary();
+            Status.Text = cleaned ? "Mod removido da biblioteca."
+                : "Mod removido da biblioteca, mas alguns arquivos ficaram em mods/.removed-* por estarem bloqueados.";
+        }
+        catch (Exception ex) { ShowError(ex); }
+        finally { SetBusy(false); RefreshActions(); }
+    }
 
     private void CheckConflicts(object sender, RoutedEventArgs e) => Guard(() =>
     {
@@ -136,7 +136,7 @@ public partial class MainWindow : Window
         var message = plan.Mods.Count == 0 ? "Nenhum mod selecionado. Você pode iniciar o jogo com Jogar sem mods."
             : plan.Conflicts.Count == 0 ? $"{plan.Mods.Count} mod(s): nenhum conflito de arquivos. Compatibilidade em jogo ainda precisa ser testada."
             : string.Join(Environment.NewLine, plan.Conflicts.Select(c => $"{c.Target}: {string.Join(", ", c.ModIds)}"));
-        MessageBox.Show(this, message, "Verificação do perfil");
+        MessageBox.Show(this, message, "Verificação dos mods selecionados");
         Status.Text = "Verificação concluída. O jogo não foi alterado.";
     });
 
@@ -169,7 +169,7 @@ public partial class MainWindow : Window
                 + $"{preview.FileCount} arquivo(s): {preview.ExistingFiles} substituição(ões) com backup e {preview.FileCount - preview.ExistingFiles} novo(s)."
                 + $"{Environment.NewLine}{Environment.NewLine}{list}{Environment.NewLine}{Environment.NewLine}"
                 + "Os originais serão restaurados após o jogo encerrar. Aplicar e iniciar?";
-            if (MessageBox.Show(this, summary, "Aplicar perfil", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show(this, summary, "Aplicar mods", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 Status.Text = "Aplicação cancelada. Nenhum arquivo foi alterado.";
                 return;
@@ -209,11 +209,13 @@ public partial class MainWindow : Window
         {
             ApplyButton.Content = rows.Any(row => row.Enabled) ? "Aplicar e jogar" : "Jogar sem mods";
             var pending = installer.GetPending();
+            foreach (var row in rows) row.CanRemove = !busy && pending is null;
             RestoreButton.IsEnabled = !busy && pending is not null;
             ApplyButton.IsEnabled = !busy && initialized && pending is null && store.LoadSettings().GameDirectory is not null;
         }
         catch (Exception ex)
         {
+            foreach (var row in rows) row.CanRemove = false;
             ApplyButton.IsEnabled = false;
             RestoreButton.IsEnabled = false;
             ShowError(ex);
@@ -244,20 +246,34 @@ public partial class MainWindow : Window
     }
 }
 
-public sealed class ModRow(ModManifest manifest, bool enabled, Action selectionChanged)
+public sealed class ModRow(ModManifest manifest, bool enabled, Func<bool> selectionChanged) : INotifyPropertyChanged
 {
     public string Id => manifest.Id;
     public string Name => manifest.Name;
     public string Details => $"{manifest.Author} · v{manifest.Version} · {manifest.Files.Count} arquivo(s)";
     private bool enabled = enabled;
+    private bool canRemove;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public bool CanRemove
+    {
+        get => canRemove;
+        set
+        {
+            if (canRemove == value) return;
+            canRemove = value;
+            PropertyChanged?.Invoke(this, new(nameof(CanRemove)));
+        }
+    }
     public bool Enabled
     {
         get => enabled;
         set
         {
             if (enabled == value) return;
+            var previous = enabled;
             enabled = value;
-            selectionChanged();
+            if (!selectionChanged()) enabled = previous;
+            PropertyChanged?.Invoke(this, new(nameof(Enabled)));
         }
     }
 }

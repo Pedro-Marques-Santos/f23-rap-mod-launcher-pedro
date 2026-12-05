@@ -11,7 +11,7 @@
   <StackPanel>
    <TextBlock Text="F1 23 / MOD LAUNCHER" FontSize="13" Foreground="#FF6975" FontWeight="Bold"/>
    <TextBlock Text="Seu grid. Suas regras." FontSize="32" FontWeight="SemiBold" Margin="0,10,0,4"/>
-   <TextBlock Text="Organize seus mods e prepare perfis para cada experiência." Foreground="#A4AEC0"/>
+   <TextBlock Text="Marque seus mods e jogue. Sua seleção é salva automaticamente." Foreground="#A4AEC0"/>
   </StackPanel>
   <Border Grid.Row="1" Background="#1B2230" Padding="20" Margin="0,24,0,20" CornerRadius="8">
    <DockPanel>
@@ -33,13 +33,19 @@
      <Grid>
       <TextBlock x:Name="EmptyState" Text="Sua biblioteca está vazia.&#10;&#10;Você já pode jogar sem mods.&#10;Para adicionar mods, importe um pacote ZIP do launcher."
         Foreground="#A4AEC0" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      <ListBox x:Name="ModsList" Background="Transparent" BorderThickness="0" Foreground="White">
+      <ListBox x:Name="ModsList" Background="Transparent" BorderThickness="0" Foreground="White"
+        ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
        <ListBox.ItemTemplate><DataTemplate>
-        <CheckBox IsChecked="{Binding Enabled}" Foreground="White" Margin="4,10" HorizontalContentAlignment="Stretch">
-         <StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+        <DockPanel Margin="4,10">
+         <Button DockPanel.Dock="Right" Content="Remover" Click="RemoveMod" IsEnabled="{Binding CanRemove}"
+           Margin="12,0,0,0" Padding="10,6" VerticalAlignment="Center" Background="#364158"
+           ToolTip="Remover da biblioteca. Se houver uma sessão pendente, restaure os originais primeiro."/>
+        <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Foreground="White" HorizontalContentAlignment="Stretch">
+         <StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
           <TextBlock Text="{Binding Details}" Foreground="#A4AEC0" Margin="0,4,0,0"/>
          </StackPanel>
         </CheckBox>
+        </DockPanel>
        </DataTemplate></ListBox.ItemTemplate>
       </ListBox>
      </Grid>
@@ -49,11 +55,9 @@
    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
    <StackPanel Margin="0,0,8,0">
-    <TextBlock Text="Perfil ativo" FontSize="20" Margin="0,8,0,16"/>
-    <ComboBox x:Name="Profiles" DisplayMemberPath="Name" SelectionChanged="ProfileChanged" Padding="8"/>
-    <TextBox x:Name="NewProfileName" Margin="0,12,0,8" Padding="8" ToolTip="Nome do novo perfil"/>
-    <Button Content="Criar perfil" Click="CreateProfile" Margin="0,0,0,12"/>
-    <Button Content="Salvar seleção" Click="SaveProfile" Margin="0,0,0,12"/>
+    <TextBlock Text="Seus mods" FontSize="20" Margin="0,8,0,12"/>
+    <TextBlock Text="Marque ou desmarque na biblioteca. Tudo fica salvo para a próxima vez."
+      Foreground="#A4AEC0" TextWrapping="Wrap" Margin="0,0,0,16"/>
     <Button Content="Verificar conflitos" Click="CheckConflicts" Margin="0,0,0,20"/>
     <TextBlock Text="INICIALIZAÇÃO" Foreground="#FF6975" FontSize="11" FontWeight="Bold"/>
     <ComboBox x:Name="LaunchMode" SelectedIndex="0" Padding="8" Margin="0,8,0,12" SelectionChanged="LaunchModeChanged">

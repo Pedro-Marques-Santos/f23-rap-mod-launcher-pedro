@@ -44,6 +44,7 @@ try
     if (args.Length > 0)
         Assert(new ModImporter(store).Import(args[0]).Manifest.Id == "example.demo", "Pacote gerado pelo PowerShell importado");
     await InstallationTests.RunAsync(root);
+    LibraryTests.Run(root);
     Console.WriteLine("Todos os testes passaram. Nenhuma instalação real foi utilizada.");
 
     string Package(string name, ModManifest manifest, string? extra = null)

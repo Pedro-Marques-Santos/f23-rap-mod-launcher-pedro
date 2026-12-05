@@ -8,6 +8,7 @@ public sealed record ModManifest(
 
 public sealed record InstalledMod(ModManifest Manifest, string Directory);
 public sealed record ModProfile(string Name, List<string> ModIds);
+public sealed record ModSelection(List<string> ModIds);
 public enum GameLaunchMode { Executable, Steam }
 public sealed record LauncherSettings(string? GameDirectory, GameLaunchMode LaunchMode = GameLaunchMode.Executable);
 public sealed record FileConflict(string Target, IReadOnlyList<string> ModIds);
